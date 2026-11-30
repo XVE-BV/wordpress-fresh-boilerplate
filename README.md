@@ -31,6 +31,7 @@ What it does, in order:
 3. Adds the domain to the hosts file and makes your OS trust the local certificate authority. Windows shows one UAC prompt, macOS and Linux ask for your sudo password. Skipped when already done.
 4. Builds and starts the containers.
 5. Downloads WordPress into `public/`, writes `wp-config.php` and installs the site.
+6. Writes `setup-complete.html` (URLs, admin login, database details, commands) and opens it in your browser.
 
 Running it again is safe. It keeps your files and database and only fixes what is missing.
 

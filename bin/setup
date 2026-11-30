@@ -18,6 +18,9 @@ else
 fi
 set -a; . ./.env; . env/db.env; . env/wordpress.env; set +a
 SITE_URL=$(site_url)
+# Setup only runs non-interactive commands; keep them off the TTY so no
+# terminal quirk (mintty, ConPTY) can break a run halfway.
+export NO_TTY=1
 
 echo "==> Certificate for $DOMAIN"
 bin/setup-ssl
@@ -56,6 +59,10 @@ fi
 bin/wp option update home "$SITE_URL" >/dev/null
 bin/wp option update siteurl "$SITE_URL" >/dev/null
 
+source bin/lib/setup-complete.sh
+write_setup_complete setup-complete.html
+open_in_browser setup-complete.html
+
 cat <<EOF
 
 Done.
@@ -63,4 +70,5 @@ Done.
   Admin:  $SITE_URL/wp-admin/   ($WP_ADMIN_USER / $WP_ADMIN_PASSWORD)
   Mail:   https://mail.$DOMAIN/
   DB:     127.0.0.1:${DB_PORT:-3309}   ($MYSQL_USER / $MYSQL_PASSWORD, database $MYSQL_DATABASE)
+  Overview: setup-complete.html (opened in your browser)
 EOF

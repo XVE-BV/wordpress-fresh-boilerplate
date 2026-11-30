@@ -21,8 +21,19 @@ platform() {
 }
 
 # docker exec needs -T when stdin or stdout is not a terminal (pipes, heredocs).
+# NO_TTY=1 forces it, for scripts that must not depend on the terminal type.
 tty_flag() {
-  if [ -t 0 ] && [ -t 1 ]; then :; else echo -T; fi
+  if [ -z "${NO_TTY:-}" ] && [ -t 0 ] && [ -t 1 ]; then :; else echo -T; fi
+}
+
+# Opens a file or URL with the desktop's default app. Never fails the caller.
+open_in_browser() {
+  case "$(platform)" in
+    mac) open "$1" ;;
+    gitbash) explorer.exe "$(cygpath -w "$1")" ;;
+    wsl) explorer.exe "$(wslpath -w "$1")" ;;
+    linux) xdg-open "$1" >/dev/null 2>&1 ;;
+  esac || true
 }
 
 # set_env KEY VALUE: write KEY=VALUE into .env, replacing an existing line.

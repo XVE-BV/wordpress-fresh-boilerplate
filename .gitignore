@@ -1,4 +1,5 @@
 /.env
+/setup-complete.html
 /compose.override.yaml
 /docker/certs/*
 !/docker/certs/.gitkeep
