@@ -1,6 +1,6 @@
 # WordPress boilerplate
 
-Local WordPress on Docker, set up by one command. Template repo: click **Use this template** on GitHub, clone your copy, run `bin/setup`.
+Local WordPress on Docker, set up by one command. Get a copy (**Use this template**, `git clone`, or **Code > Download ZIP** and unzip), open a terminal in that folder and run `bin/setup`.
 
 | Component | Version |
 |---|---|
@@ -12,10 +12,11 @@ Local WordPress on Docker, set up by one command. Template repo: click **Use thi
 
 ## Requirements
 
-- Docker Desktop, running.
-- Windows: [Git for Windows](https://git-scm.com/download/win). The commands below work as typed in PowerShell, cmd, Git Bash or WSL2. In PowerShell and cmd, each `bin/<command>` runs through a small `bin/<command>.cmd` shim that hands it to Git Bash.
-- macOS and Linux: any terminal.
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), installed and running.
+- Windows only: [Git for Windows](https://git-scm.com/download/win). The scripts are bash, and this is the bash they run on. You don't need a GitHub account or to use git itself; the installer's defaults are fine.
 - Ports 80 and 443 free (change them in `.env` if not; the site URL then gets the port).
+
+The same commands work in PowerShell, cmd, Git Bash, WSL2, and macOS or Linux terminals. In PowerShell and cmd, `bin/setup` runs `bin/setup.cmd`, a small shim that hands the bash script to Git Bash.
 
 ## Setup
 
@@ -23,6 +24,8 @@ Local WordPress on Docker, set up by one command. Template repo: click **Use thi
 bin/setup                    # https://wordpress-site.test
 bin/setup my-client.test     # or pick another local domain
 ```
+
+In PowerShell, first `cd` into the folder, e.g. `cd C:\Users\you\Sites\my-site`.
 
 What it does, in order:
 
