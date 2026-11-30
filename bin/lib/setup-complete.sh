@@ -87,10 +87,12 @@ write_setup_complete() {
     <table>
       <tr><td><code>bin/start</code> / <code>bin/stop</code></td><td>Start or stop the containers</td></tr>
       <tr><td><code>bin/status</code></td><td>Container status</td></tr>
+      <tr><td><code>bin/log wp</code></td><td>Follow WordPress's debug.log (PHP errors and warnings)</td></tr>
       <tr><td><code>bin/log phpfpm</code></td><td>Follow a container's log (nginx, phpfpm, db, mailcatcher)</td></tr>
       <tr><td><code>bin/wp plugin list</code></td><td>Any WP-CLI command</td></tr>
       <tr><td><code>bin/wp plugin install query-monitor --activate</code></td><td>Install and activate a plugin</td></tr>
-      <tr><td><code>bin/wp db export backup.sql</code></td><td>Export the database (<code>bin/wp db import</code> to load one)</td></tr>
+      <tr><td><code>bin/wp db export backup.sql</code></td><td>Export the database to a file in this folder</td></tr>
+      <tr><td><code>bin/db-import backup.sql.gz</code></td><td>Load a dump (e.g. from the live site): fixes URLs, table prefix and the admin login</td></tr>
       <tr><td><code>bin/bash</code></td><td>Shell in the PHP container</td></tr>
       <tr><td><code>bin/mysql</code></td><td>MariaDB client</td></tr>
       <tr><td><code>bin/setup</code></td><td>Safe to run again: repairs what is missing, keeps your data</td></tr>

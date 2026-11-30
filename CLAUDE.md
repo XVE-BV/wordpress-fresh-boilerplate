@@ -8,4 +8,5 @@ Local WordPress in Docker. `bin/setup` builds everything; README.md has the deta
 - Run WP-CLI through `bin/wp` (e.g. `bin/wp plugin list`, `bin/wp option get home`), never a host `wp`.
 - PHP errors go to `public/wp-content/debug.log` (`WP_DEBUG_LOG` is on).
 - Sent mail shows up at https://mail.wordpress-site.test/.
-- Containers: `bin/start`, `bin/stop`, `bin/status`, `bin/log phpfpm`.
+- Containers: `bin/start`, `bin/stop`, `bin/status`, `bin/log phpfpm`; `bin/log wp` follows debug.log.
+- Every `bin/<command>` exists twice: a bash script (macOS, Linux, Git Bash) and `bin/windows/<command>.ps1` for PowerShell, reached through `bin/<command>.cmd`. Change both, or put shared logic in `bin/lib/*.sh`, which runs inside the PHP container.

@@ -12,11 +12,15 @@ Local WordPress on Docker, set up by one command. Get a copy (**Use this templat
 
 ## Requirements
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/), installed and running.
-- Windows only: [Git for Windows](https://git-scm.com/download/win). The scripts are bash, and this is the bash they run on. You don't need a GitHub account or to use git itself; the installer's defaults are fine.
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), installed and running. Nothing else, on any OS.
 - Ports 80 and 443 free (change them in `.env` if not; the site URL then gets the port).
 
-The same commands work in PowerShell, cmd, Git Bash, WSL2, and macOS or Linux terminals. In PowerShell and cmd, `bin/setup` runs `bin/setup.cmd`, a small shim that hands the bash script to Git Bash.
+The same commands work everywhere:
+
+- **Windows, PowerShell or cmd:** `bin/setup` runs `bin/setup.cmd`, which runs the native PowerShell version in `bin/windows/`. No execution-policy changes needed.
+- **macOS, Linux, Git Bash, WSL2:** `bin/setup` is a bash script.
+
+The WordPress steps themselves (install, database import) run inside the PHP container, in `bin/lib/*.sh`, so both versions do exactly the same thing.
 
 ## Setup
 
@@ -54,16 +58,20 @@ bin/start            # start containers
 bin/stop             # stop containers
 bin/restart
 bin/status           # container status
-bin/log [service]    # follow logs: nginx, phpfpm, db, mailcatcher
+bin/log wp           # follow WordPress's debug.log (PHP errors and warnings)
+bin/log [service]    # follow container logs: nginx, phpfpm, db, mailcatcher
 bin/wp <command>     # WP-CLI, e.g. bin/wp plugin install query-monitor --activate
 bin/bash             # shell in the PHP container
 bin/cli <command>    # any command in the PHP container
 bin/root <command>   # same, as root
-bin/mysql            # MariaDB client; bin/mysql < dump.sql imports
+bin/mysql            # MariaDB client
+bin/db-import <file> # replace the database with a dump (.sql or .sql.gz)
 bin/removeall        # delete containers and database (asks first)
 ```
 
-Database export and import go through WP-CLI: `bin/wp db export backup.sql`, `bin/wp db import backup.sql`. Paths are relative to the repo root.
+`bin/db-import` is for a copy of the live site: it empties the local database, loads the dump, adopts its table prefix, replaces the live URL with the local one and resets the admin login from `env/wordpress.env`. Media is not in a dump; copy the live `wp-content/uploads` into `public/wp-content/uploads`. Export with `bin/wp db export backup.sql`. Dumps (`*.sql`, `*.sql.gz`) are gitignored.
+
+`bin/setup other-domain.test` moves an existing site to a new domain, including the links inside posts.
 
 ## Where code goes
 

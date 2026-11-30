@@ -1,6 +1,8 @@
 @echo off
-rem Windows entry point (PowerShell, cmd): runs the bash script of the same name.
+rem Windows entry point for PowerShell and cmd: runs bin\windows\<this name>.ps1
+rem with Windows PowerShell, whatever the execution policy. PSModulePath is
+rem cleared so a PowerShell 7 parent cannot break module loading in 5.1.
 setlocal
-set "BASH_SCRIPT=%~dpn0"
-call "%~dp0lib\run-with-bash.cmd" %*
+set "PSModulePath="
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0windows\%~n0.ps1" %*
 exit /b %errorlevel%

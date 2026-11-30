@@ -21,9 +21,8 @@ platform() {
 }
 
 # docker exec needs -T when stdin or stdout is not a terminal (pipes, heredocs).
-# NO_TTY=1 forces it, for scripts that must not depend on the terminal type.
 tty_flag() {
-  if [ -z "${NO_TTY:-}" ] && [ -t 0 ] && [ -t 1 ]; then :; else echo -T; fi
+  if [ -t 0 ] && [ -t 1 ]; then :; else echo -T; fi
 }
 
 # Opens a file or URL with the desktop's default app. Never fails the caller.

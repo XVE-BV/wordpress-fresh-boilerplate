@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
-## Follows container logs. Ex: bin/log, bin/log phpfpm nginx
+## Follows logs. bin/log wp: WordPress's debug.log (PHP errors and warnings).
+## bin/log [service...]: container logs (nginx, phpfpm, db, mailcatcher).
 source "$(dirname "$0")/lib/common.sh"
+if [ "${1:-}" = wp ]; then
+  touch public/wp-content/debug.log
+  exec tail -n 100 -F public/wp-content/debug.log
+fi
 bin/docker-compose logs -f --tail=100 "$@"

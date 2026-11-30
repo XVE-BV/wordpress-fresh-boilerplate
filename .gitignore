@@ -1,5 +1,9 @@
 /.env
 /setup-complete.html
+/bin/lib/last-error.txt
+# Database dumps (bin/wp db export, downloads from the live site)
+*.sql
+*.sql.gz
 /compose.override.yaml
 /docker/certs/*
 !/docker/certs/.gitkeep
