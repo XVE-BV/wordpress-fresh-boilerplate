@@ -6,7 +6,7 @@ if (-not (Test-Path $ca)) {
     & "$PSScriptRoot\setup-ssl.ps1"
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
-& (Join-Path $Root 'bin\lib\windows-trust.ps1') -CaFile $ca -HostNames "$Domain,mail.$Domain"
+& (Join-Path $Root 'bin\lib\windows-trust.ps1') -CaFile $ca -HostNames "$Domain,mail.$Domain,db.$Domain"
 if ($LASTEXITCODE -ne 0) {
     Write-Host '! Windows hosts/CA update failed. Re-run bin/setup-domain and accept the UAC prompt.'
 }

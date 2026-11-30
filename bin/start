@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
 ## Builds (cached) and starts all containers, waiting until they are up.
+## Starts Docker Desktop first if needed and checks the ports are free.
 source "$(dirname "$0")/lib/common.sh"
+ensure_docker
+check_ports
 bin/docker-compose up -d --build --wait --remove-orphans "$@"

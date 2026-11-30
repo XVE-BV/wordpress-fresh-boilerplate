@@ -4,7 +4,7 @@
 ## only when something is missing.
 source "$(dirname "$0")/lib/common.sh"
 
-HOSTS=("$DOMAIN" "mail.$DOMAIN")
+HOSTS=("$DOMAIN" "mail.$DOMAIN" "db.$DOMAIN")
 CA=docker/certs/rootCA.pem
 [ -f "$CA" ] || bin/setup-ssl
 

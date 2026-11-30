@@ -12,8 +12,8 @@ Local WordPress on Docker, set up by one command. Get a copy (**Use this templat
 
 ## Requirements
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/), installed and running. Nothing else, on any OS.
-- Ports 80 and 443 free (change them in `.env` if not; the site URL then gets the port).
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed. Nothing else, on any OS. If it isn't running, `bin/setup` and `bin/start` start it and wait.
+- Ports 80, 443 and 3309 free. `bin/start` checks first and names whatever holds them (another project's container, IIS, XAMPP, a local MySQL). To use other ports, change them in `.env`; the site URL then gets the port.
 
 The same commands work everywhere:
 
@@ -34,7 +34,7 @@ In PowerShell, first `cd` into the folder, e.g. `cd C:\Users\you\Sites\my-site`.
 What it does, in order:
 
 1. Copies `.env.example` to `.env` and records the domain and your user id.
-2. Creates a TLS certificate for the domain and `mail.<domain>` with mkcert, run in a container.
+2. Creates a TLS certificate for the domain, `mail.<domain>` and `db.<domain>` with mkcert, run in a container.
 3. Adds the domain to the hosts file and makes your OS trust the local certificate authority. Windows shows one UAC prompt, macOS and Linux ask for your sudo password. Skipped when already done.
 4. Builds and starts the containers.
 5. Downloads WordPress into `public/`, writes `wp-config.php` and installs the site.
@@ -47,9 +47,17 @@ Running it again is safe. It keeps your files and database and only fixes what i
 | Site | https://wordpress-site.test/ |
 | Admin | https://wordpress-site.test/wp-admin/ (`admin` / `password`) |
 | Mail | https://mail.wordpress-site.test/ |
-| Database | `127.0.0.1:3309`, user/password/database `wordpress` |
+| Database | https://db.wordpress-site.test/ (Adminer, server `db`), or `127.0.0.1:3309` from a desktop tool; user/password/database `wordpress` |
 
 Admin user, site title, locale and timezone for a fresh install live in `env/wordpress.env`.
+
+## Debugging with Xdebug
+
+A second PHP container, `phpfpm-xdebug`, has Xdebug loaded. nginx sends a request there only when it carries the `XDEBUG_SESSION` cookie, so normal browsing stays fast and there is nothing to switch on or off.
+
+1. Browser: install an "Xdebug helper" extension (Chrome Web Store or Firefox Add-ons) and set it to Debug on the site.
+2. VS Code: install the PHP Debug extension and start *Listen for Xdebug (Docker)* from Run and Debug (`.vscode/launch.json` is included). PhpStorm: listen on port 9003 and map the project folder to `/var/www/html`.
+3. Set a breakpoint in your theme or plugin and reload the page.
 
 ## Daily use
 

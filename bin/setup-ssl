@@ -4,4 +4,4 @@
 ## shared by every project on this machine.
 source "$(dirname "$0")/lib/common.sh"
 docker volume create xve-mkcert-ca >/dev/null
-bin/docker-compose run --rm --build mkcert "$DOMAIN" "mail.$DOMAIN"
+bin/docker-compose run --rm --build mkcert "$DOMAIN" "mail.$DOMAIN" "db.$DOMAIN"

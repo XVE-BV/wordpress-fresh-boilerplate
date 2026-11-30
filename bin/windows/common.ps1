@@ -34,6 +34,8 @@ function Set-EnvValue([string]$Key, [string]$Value) {
 $DotEnv = Read-EnvFile '.env'
 $Domain = if ($DotEnv['DOMAIN']) { $DotEnv['DOMAIN'] } else { 'wordpress-site.test' }
 $HttpsPort = if ($DotEnv['HTTPS_PORT']) { $DotEnv['HTTPS_PORT'] } else { '443' }
+$HttpPort = if ($DotEnv['HTTP_PORT']) { $DotEnv['HTTP_PORT'] } else { '80' }
+$DbPort = if ($DotEnv['DB_PORT']) { $DotEnv['DB_PORT'] } else { '3309' }
 $SiteUrl = if ($HttpsPort -eq '443') { "https://$Domain" } else { "https://${Domain}:$HttpsPort" }
 
 # Windows PowerShell drops empty arguments and mangles embedded quotes when it
@@ -67,4 +69,57 @@ function Test-Docker {
     $ErrorActionPreference = 'Continue'
     & docker info *> $null
     $LASTEXITCODE -eq 0
+}
+
+# Starts Docker Desktop when the engine isn't running and waits for it.
+function Start-DockerIfNeeded {
+    if (Test-Docker) { return }
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+        Write-Host 'Docker is not installed. Get Docker Desktop: https://www.docker.com/products/docker-desktop/'
+        exit 1
+    }
+    $exe = Join-Path $env:ProgramFiles 'Docker\Docker\Docker Desktop.exe'
+    if (-not (Test-Path $exe)) {
+        Write-Host 'Docker is not running. Start Docker Desktop and try again.'
+        exit 1
+    }
+    Write-Host 'Starting Docker Desktop...'
+    Start-Process $exe
+    for ($i = 0; $i -lt 60; $i++) {
+        Start-Sleep -Seconds 3
+        if (Test-Docker) { return }
+    }
+    Write-Host 'Docker Desktop did not come up within 3 minutes. Start it by hand and try again.'
+    exit 1
+}
+
+# Stops with a readable message when a port this stack publishes is taken by
+# something else: another project's container, IIS, XAMPP, a local MySQL...
+function Assert-PortsFree {
+    $ours = @(& docker compose ps -q)
+    $busy = $false
+    foreach ($port in @($HttpPort, $HttpsPort, $DbPort)) {
+        $container = & docker ps --no-trunc --filter "publish=$port" --format '{{.ID}} {{.Names}}' | Select-Object -First 1
+        if ($container) {
+            $id, $name = $container -split ' ', 2
+            if ($ours -notcontains $id) {
+                Write-Host "Port $port is taken by Docker container $name. Stop it with: docker stop $name"
+                $busy = $true
+            }
+            continue
+        }
+        # Right after a stop, Docker Desktop holds the port a few more seconds.
+        for ($try = 0; $try -le 10; $try++) {
+            $conn = Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $conn) { break }
+            if ($try -lt 10) { Start-Sleep -Seconds 1 }
+        }
+        if ($conn) {
+            $owner = if ($conn.OwningProcess -eq 4) { 'Windows itself (IIS or another http.sys service)' }
+                     else { "$((Get-Process -Id $conn.OwningProcess).ProcessName) (process $($conn.OwningProcess))" }
+            Write-Host "Port $port is taken by $owner. Stop it, or pick another port in .env."
+            $busy = $true
+        }
+    }
+    if ($busy) { exit 1 }
 }

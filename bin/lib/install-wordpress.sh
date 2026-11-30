@@ -42,7 +42,7 @@ fi
 if ! wp plugin is-installed mcp-adapter; then
   wp plugin install https://github.com/WordPress/mcp-adapter/releases/download/v0.7.2/mcp-adapter.zip
 fi
-wp plugin activate mcp-adapter >/dev/null
+wp plugin is-active mcp-adapter || wp plugin activate mcp-adapter
 if [ ! -f .mcp.json ]; then
   sed "s/--user=admin/--user=$WP_ADMIN_USER/" .mcp.json.example > .mcp.json
 fi
@@ -56,6 +56,7 @@ Done.
   Site:     $SITE_URL/
   Admin:    $SITE_URL/wp-admin/   ($WP_ADMIN_USER / $WP_ADMIN_PASSWORD)
   Mail:     https://mail.$DOMAIN/
+  DB GUI:   https://db.$DOMAIN/   (Adminer, server db)
   DB:       127.0.0.1:${DB_PORT:-3309}   ($MYSQL_USER / $MYSQL_PASSWORD, database $MYSQL_DATABASE)
   Overview: setup-complete.html (opens in your browser)
 EOF

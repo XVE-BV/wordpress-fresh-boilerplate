@@ -1,6 +1,21 @@
+upstream php {
+    server phpfpm:9000;
+}
+
+upstream php_xdebug {
+    server phpfpm-xdebug:9000;
+}
+
+# The browser's Xdebug helper sets XDEBUG_SESSION; those requests go to the
+# PHP container that has Xdebug loaded, everything else to the plain one.
+map $cookie_XDEBUG_SESSION $php_backend {
+    default php;
+    "~.+" php_xdebug;
+}
+
 server {
     listen 80;
-    server_name ${DOMAIN} mail.${DOMAIN};
+    server_name ${DOMAIN} mail.${DOMAIN} db.${DOMAIN};
     return 301 https://$host$request_uri;
 }
 
@@ -23,7 +38,7 @@ server {
     location ~ \.php$ {
         try_files $uri =404;
         fastcgi_split_path_info ^(.+\.php)(/.+)$;
-        fastcgi_pass phpfpm:9000;
+        fastcgi_pass $php_backend;
         fastcgi_index index.php;
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
@@ -50,5 +65,21 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name db.${DOMAIN};
+
+    ssl_certificate     /etc/nginx/certs/cert.pem;
+    ssl_certificate_key /etc/nginx/certs/key.pem;
+    client_max_body_size 64m;
+
+    location / {
+        proxy_pass http://adminer:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
     }
 }

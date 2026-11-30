@@ -60,6 +60,7 @@ write_setup_complete() {
     <a class="card" href="${SITE_URL}/" target="_blank"><div class="label">Site</div><div class="url">${SITE_URL}/</div></a>
     <a class="card" href="${SITE_URL}/wp-admin/" target="_blank"><div class="label">Admin</div><div class="url">${SITE_URL}/wp-admin/</div></a>
     <a class="card" href="https://mail.${DOMAIN}/" target="_blank"><div class="label">Mail (every mail WordPress sends)</div><div class="url">https://mail.${DOMAIN}/</div></a>
+    <a class="card" href="https://db.${DOMAIN}/" target="_blank"><div class="label">Database browser (Adminer)</div><div class="url">https://db.${DOMAIN}/</div></a>
   </div>
 
   <section class="card">
@@ -79,7 +80,7 @@ write_setup_complete() {
       <dt>Database</dt><dd>${MYSQL_DATABASE}</dd>
       <dt>User / password</dt><dd>${MYSQL_USER} / ${MYSQL_PASSWORD}</dd>
     </dl>
-    <p class="note">For TablePlus, HeidiSQL, DBeaver and the like. From the terminal: <code>bin/mysql</code>.</p>
+    <p class="note">In the browser: <a class="url" href="https://db.${DOMAIN}/" target="_blank">https://db.${DOMAIN}/</a> (Adminer: server <code>db</code>, user and password above). Desktop tools such as HeidiSQL or TablePlus use the host and port. Terminal: <code>bin/mysql</code>.</p>
   </section>
 
   <section class="card">
@@ -97,6 +98,15 @@ write_setup_complete() {
       <tr><td><code>bin/mysql</code></td><td>MariaDB client</td></tr>
       <tr><td><code>bin/setup</code></td><td>Safe to run again: repairs what is missing, keeps your data</td></tr>
       <tr><td><code>bin/removeall</code></td><td>Delete containers and database (asks first)</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Debugging with Xdebug</h2>
+    <table>
+      <tr><td>1. Browser</td><td>Install the "Xdebug helper" extension and switch it to <em>Debug</em> on this site. Only those requests go to the PHP container with Xdebug, so the site stays fast otherwise.</td></tr>
+      <tr><td>2. VS Code</td><td>Install the "PHP Debug" extension, then Run and Debug &gt; <em>Listen for Xdebug (Docker)</em> (already in <code>.vscode/launch.json</code>).</td></tr>
+      <tr><td>PhpStorm</td><td>Listen on port 9003 and map the project folder to <code>/var/www/html</code>.</td></tr>
     </table>
   </section>
 

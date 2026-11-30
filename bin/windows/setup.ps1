@@ -1,10 +1,7 @@
 # Native Windows twin of bin/setup; keep the steps in sync. Usage: bin/setup [domain]
 . "$PSScriptRoot\common.ps1"
 
-if (-not (Test-Docker)) {
-    Write-Host 'Docker is not running. Start Docker Desktop and re-run bin/setup.'
-    exit 1
-}
+Start-DockerIfNeeded
 
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 if ($args.Count -gt 0) { Set-EnvValue 'DOMAIN' $args[0] }

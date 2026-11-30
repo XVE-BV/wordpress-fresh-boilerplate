@@ -1,4 +1,4 @@
-FROM wordpress:php8.4-fpm
+FROM wordpress:php8.4-fpm AS php
 
 # Run PHP as the host user so files WordPress writes (uploads, plugins) stay
 # editable on the host. -o: macOS hands us gid 20, which Debian already uses.
@@ -21,3 +21,10 @@ COPY php.ini /usr/local/etc/php/conf.d/zz-local.ini
 # the repo there and keep WordPress in public/, managed by WP-CLI instead.
 ENTRYPOINT ["docker-php-entrypoint"]
 CMD ["php-fpm"]
+
+
+FROM php AS php-xdebug
+
+RUN pecl install xdebug \
+ && docker-php-ext-enable xdebug
+COPY xdebug.ini /usr/local/etc/php/conf.d/zz-xdebug.ini

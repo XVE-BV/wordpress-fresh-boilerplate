@@ -7,7 +7,7 @@
 ## Usage: bin/setup [domain]     (default: wordpress-site.test)
 source "$(dirname "$0")/lib/common.sh"
 
-docker info >/dev/null 2>&1 || { echo "Docker is not running. Start Docker Desktop and re-run bin/setup."; exit 1; }
+ensure_docker
 
 [ -f .env ] || cp .env.example .env
 if [ -n "${1:-}" ]; then set_env DOMAIN "$1"; fi
