@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+## MariaDB client on the WordPress database. Ex: bin/mysql, bin/mysql < dump.sql
+source "$(dirname "$0")/lib/common.sh"
+source env/db.env
+exec bin/docker-compose exec $(tty_flag) db mariadb -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" "$@"

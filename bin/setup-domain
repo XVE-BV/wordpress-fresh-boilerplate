@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+## Points $DOMAIN and mail.$DOMAIN at 127.0.0.1 and makes the OS trust the
+## local CA. Asks for sudo (macOS/Linux/WSL) or one UAC prompt (Windows), and
+## only when something is missing.
+source "$(dirname "$0")/lib/common.sh"
+
+HOSTS=("$DOMAIN" "mail.$DOMAIN")
+CA=docker/certs/rootCA.pem
+[ -f "$CA" ] || bin/setup-ssl
+
+unix_hosts() {
+  local h
+  for h in "${HOSTS[@]}"; do
+    if ! grep -Eq "^127\.0\.0\.1[[:space:]]+(.*[[:space:]])?${h//./\\.}([[:space:]]|$)" /etc/hosts; then
+      echo "Adding $h to /etc/hosts (sudo)..."
+      echo "127.0.0.1 $h" | sudo tee -a /etc/hosts >/dev/null
+    fi
+  done
+}
+
+# $1: the Windows C:\Users\Public folder as a path this shell can write to.
+# The script and CA are staged there because an elevated PowerShell cannot
+# always read WSL or MSYS paths.
+windows_trust() {
+  local stage="$1/xve-dev-trust" win_stage
+  mkdir -p "$stage"
+  cp bin/lib/windows-trust.ps1 "$CA" "$stage/"
+  if [ "$(platform)" = wsl ]; then win_stage=$(wslpath -w "$stage"); else win_stage=$(cygpath -w "$stage"); fi
+  # PSModulePath inherited from PowerShell 7 breaks module loading in powershell.exe.
+  env -u PSModulePath powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$win_stage\\windows-trust.ps1" \
+    -CaFile "$win_stage\\rootCA.pem" -HostNames "$(IFS=,; echo "${HOSTS[*]}")" \
+    || echo "! Windows hosts/CA update failed. Re-run bin/setup-domain and accept the UAC prompt."
+}
+
+case "$(platform)" in
+  mac)
+    unix_hosts
+    fp=$(openssl x509 -noout -fingerprint -sha1 -in "$CA" | cut -d= -f2 | tr -d :)
+    if ! security find-certificate -a -Z /Library/Keychains/System.keychain | grep -qi "$fp"; then
+      echo "Trusting the local CA in the System keychain (sudo)..."
+      sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$CA"
+    fi
+    ;;
+  linux)
+    unix_hosts
+    dest=/usr/local/share/ca-certificates/xve-mkcert-rootCA.crt
+    if command -v update-ca-certificates >/dev/null && ! cmp -s "$CA" "$dest"; then
+      echo "Trusting the local CA system-wide (sudo)..."
+      sudo cp "$CA" "$dest" && sudo update-ca-certificates >/dev/null
+    fi
+    echo "Firefox/Chrome on Linux keep their own store: import $CA there if the browser warns."
+    ;;
+  wsl)
+    unix_hosts
+    windows_trust "$(wslpath -u 'C:\Users\Public')"
+    ;;
+  gitbash)
+    windows_trust /c/Users/Public
+    ;;
+esac

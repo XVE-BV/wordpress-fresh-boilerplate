@@ -1,0 +1,10 @@
+# Bash scripts break on CRLF, so everything is checked out with LF, on Windows too.
+# Batch files are the exception: cmd.exe misreads labels in LF files.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

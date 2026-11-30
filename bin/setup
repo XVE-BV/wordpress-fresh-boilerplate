@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+## Sets up the local WordPress site from scratch: certificate, hosts entry,
+## containers, WordPress core, wp-config.php, database install.
+## Safe to re-run: existing WordPress files, config and database are kept.
+##
+## Usage: bin/setup [domain]     (default: wordpress-site.test)
+source "$(dirname "$0")/lib/common.sh"
+
+docker info >/dev/null 2>&1 || { echo "Docker is not running. Start Docker Desktop and re-run bin/setup."; exit 1; }
+
+[ -f .env ] || cp .env.example .env
+if [ -n "${1:-}" ]; then set_env DOMAIN "$1"; fi
+if [ "$(platform)" = gitbash ]; then
+  # Docker Desktop ignores ownership on Windows mounts; 1000 is as good as any.
+  set_env HOST_UID 1000; set_env HOST_GID 1000
+else
+  set_env HOST_UID "$(id -u)"; set_env HOST_GID "$(id -g)"
+fi
+set -a; . ./.env; . env/db.env; . env/wordpress.env; set +a
+SITE_URL=$(site_url)
+
+echo "==> Certificate for $DOMAIN"
+bin/setup-ssl
+
+echo "==> Hosts file and CA trust"
+bin/setup-domain
+
+echo "==> Containers"
+bin/start
+
+echo "==> WordPress"
+if [ ! -f public/wp-load.php ]; then
+  bin/wp core download --locale="$WP_LOCALE"
+fi
+
+if [ ! -f public/wp-config.php ]; then
+  bin/wp config create --dbname="$MYSQL_DATABASE" --dbuser="$MYSQL_USER" --dbpass="$MYSQL_PASSWORD" \
+    --dbhost=db --locale="$WP_LOCALE" --extra-php <<'PHP'
+define( 'WP_ENVIRONMENT_TYPE', 'local' );
+define( 'WP_DEBUG', true );
+define( 'WP_DEBUG_LOG', true );
+define( 'SCRIPT_DEBUG', true );
+PHP
+fi
+
+if bin/wp core is-installed >/dev/null 2>&1; then
+  echo "Already installed, keeping the database."
+else
+  bin/wp core install --url="$SITE_URL" --title="$WP_TITLE" --admin_user="$WP_ADMIN_USER" \
+    --admin_password="$WP_ADMIN_PASSWORD" --admin_email="$WP_ADMIN_EMAIL" --skip-email
+  bin/wp plugin delete akismet hello
+  bin/wp rewrite structure '/%postname%/'
+  bin/wp option update timezone_string "$WP_TIMEZONE"
+fi
+# Keeps the site reachable after `bin/setup other-domain.test`.
+bin/wp option update home "$SITE_URL" >/dev/null
+bin/wp option update siteurl "$SITE_URL" >/dev/null
+
+cat <<EOF
+
+Done.
+  Site:   $SITE_URL/
+  Admin:  $SITE_URL/wp-admin/   ($WP_ADMIN_USER / $WP_ADMIN_PASSWORD)
+  Mail:   https://mail.$DOMAIN/
+  DB:     127.0.0.1:${DB_PORT:-3309}   ($MYSQL_USER / $MYSQL_PASSWORD, database $MYSQL_DATABASE)
+EOF

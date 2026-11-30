@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+## Shell in the PHP container.
+source "$(dirname "$0")/lib/common.sh"
+exec bin/cli bash

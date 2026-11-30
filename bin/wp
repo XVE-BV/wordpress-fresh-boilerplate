@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+## WP-CLI in the PHP container. Ex: bin/wp plugin list
+source "$(dirname "$0")/lib/common.sh"
+exec bin/docker-compose exec $(tty_flag) -u www-data phpfpm wp "$@"

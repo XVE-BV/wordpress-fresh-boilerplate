@@ -1,0 +1,22 @@
+/.env
+/compose.override.yaml
+/docker/certs/*
+!/docker/certs/.gitkeep
+
+# WordPress core is downloaded by bin/setup. Only our own code in wp-content is tracked.
+/public/*
+!/public/wp-content/
+/public/wp-content/*
+!/public/wp-content/mu-plugins/
+!/public/wp-content/plugins/
+!/public/wp-content/themes/
+/public/wp-content/plugins/akismet/
+/public/wp-content/plugins/hello.php
+/public/wp-content/plugins/index.php
+/public/wp-content/themes/index.php
+/public/wp-content/themes/twenty*/
+
+.DS_Store
+/.idea/
+/.vscode/
+.claude/settings.local.json

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+## docker compose from the repo root. compose.override.yaml is picked up when present.
+source "$(dirname "$0")/lib/common.sh"
+exec docker compose "$@"

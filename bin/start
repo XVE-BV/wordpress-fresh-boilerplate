@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+## Builds (cached) and starts all containers, waiting until they are up.
+source "$(dirname "$0")/lib/common.sh"
+bin/docker-compose up -d --build --wait --remove-orphans "$@"

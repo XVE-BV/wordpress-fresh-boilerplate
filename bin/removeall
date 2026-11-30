@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+## Removes the containers and the database volume. WordPress files in public/ stay.
+source "$(dirname "$0")/lib/common.sh"
+read -r -p "This deletes the local database. Continue? [y/N] " answer
+[ "$answer" = y ] || [ "$answer" = Y ] || exit 1
+bin/docker-compose down -v --remove-orphans
