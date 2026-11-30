@@ -1,6 +1,7 @@
 /.env
 /setup-complete.html
 /.mcp.json
+/CLAUDE.md
 /bin/lib/last-error.txt
 # Database dumps (bin/wp db export, downloads from the live site)
 *.sql
@@ -18,6 +19,9 @@
 !/public/wp-content/themes/
 /public/wp-content/plugins/akismet/
 /public/wp-content/plugins/mcp-adapter/
+# Dev tools the Claude skills install
+/public/wp-content/plugins/plugin-check/
+/public/wp-content/plugins/create-block-theme/
 /public/wp-content/plugins/hello.php
 /public/wp-content/plugins/index.php
 /public/wp-content/themes/index.php
@@ -27,4 +31,6 @@
 /.idea/
 /.vscode/*
 !/.vscode/launch.json
+# The Claude skills belong to the template; this beats a global ignore of .claude/.
+!/.claude/
 .claude/settings.local.json

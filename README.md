@@ -15,21 +15,36 @@ Local WordPress on Docker, set up by one command. Get a copy (**Use this templat
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed. Nothing else, on any OS. If it isn't running, `bin/setup` and `bin/start` start it and wait.
 - Ports 80, 443 and 3309 free. `bin/start` checks first and names whatever holds them (another project's container, IIS, XAMPP, a local MySQL). To use other ports, change them in `.env`; the site URL then gets the port.
 
-The same commands work everywhere:
+## Terminal or PowerShell
 
-- **Windows, PowerShell or cmd:** `bin/setup` runs `bin/setup.cmd`, which runs the native PowerShell version in `bin/windows/`. No execution-policy changes needed.
-- **macOS, Linux, Git Bash, WSL2:** `bin/setup` is a bash script.
+Every command exists in both forms, with the same name and arguments:
 
-The WordPress steps themselves (install, database import) run inside the PHP container, in `bin/lib/*.sh`, so both versions do exactly the same thing.
+| | macOS, Linux, Git Bash, WSL2 | Windows PowerShell (or cmd) |
+|---|---|---|
+| You type | `bin/setup` | `bin/setup` (or `bin\setup`) |
+| What runs | `bin/setup`, a bash script | `bin/setup.cmd`, which runs the native PowerShell script `bin/windows/setup.ps1` |
+| Extra software | none | none, and no execution-policy change |
+
+The WordPress steps (install, database import, the overview page) exist once, in `bin/lib/*.sh`, and run inside the PHP container, so both versions do exactly the same thing.
+
+One PowerShell quirk: a double quote inside an argument gets lost on the way to the script. Write `\"` instead: `bin/wp option update blogdescription 'A \"quoted\" word'`.
 
 ## Setup
+
+macOS, Linux, Git Bash or WSL2, in the project folder:
 
 ```bash
 bin/setup                    # https://wordpress-site.test
 bin/setup my-client.test     # or pick another local domain
 ```
 
-In PowerShell, first `cd` into the folder, e.g. `cd C:\Users\you\Sites\my-site`.
+Windows PowerShell:
+
+```powershell
+cd C:\Users\you\Sites\my-site
+bin/setup                    # https://wordpress-site.test
+bin/setup my-client.test     # or pick another local domain
+```
 
 What it does, in order:
 
@@ -61,6 +76,8 @@ A second PHP container, `phpfpm-xdebug`, has Xdebug loaded. nginx sends a reques
 
 ## Daily use
 
+The same commands in a terminal and in PowerShell:
+
 ```bash
 bin/start            # start containers
 bin/stop             # stop containers
@@ -91,11 +108,29 @@ public/wp-content/mu-plugins/  local-mail.php routes mail to Mailcatcher
 public/wp-content/uploads/     media, not in git
 ```
 
-Default themes (`twenty*`), Akismet and Hello Dolly are ignored. A plugin you install from wordpress.org is tracked unless you add it to `.gitignore`.
+Default themes (`twenty*`), Akismet, Hello Dolly and the dev tools setup or the skills install (`mcp-adapter`, `plugin-check`, `create-block-theme`) are ignored. Any other plugin you install from wordpress.org is tracked unless you add it to `.gitignore`.
 
-## Claude Code (MCP servers)
+## Claude Code
 
-`bin/setup` writes `.mcp.json` (gitignored) from `.mcp.json.example`. Start `claude` in this folder and approve the two servers once.
+`bin/setup` writes two files for Claude Code from their committed examples, and only when they're missing. Like `.env`, both are gitignored.
+
+- `CLAUDE.md` from `CLAUDE.md.example`, with your domain filled in: the commands, where code goes, and the WordPress rules Claude should follow (escaping, nonces, prefixes, no build step). Edit it per project.
+- `.mcp.json` from `.mcp.json.example`: the two MCP servers below. Start `claude` in this folder and approve them once.
+
+Skills in `.claude/skills/`, which Claude uses on its own when a task matches, or you call as `/name`:
+
+| Skill | For |
+|---|---|
+| `wp-plugin` | New site functionality: post types, settings pages, forms, AJAX and REST endpoints |
+| `wp-block` | Custom blocks without Node: PHP-only blocks, or block.json + render.php + plain JavaScript |
+| `wp-block-theme` | The look: theme.json, templates, parts, patterns; the Site Editor vs files gotcha |
+| `wp-ability` | Site actions Claude can call through the `wordpress` MCP server |
+| `wp-security-review` | Checking custom code for unescaped output, missing nonces, open REST routes, raw SQL |
+| `wp-verify` | After every change: debug.log, HTTP status, rewrite rules, caches |
+
+They are written for this template (no npm), based on the official [WordPress agent skills](https://github.com/WordPress/agent-skills) and developer handbooks.
+
+### MCP servers
 
 | Server | Gives Claude | How |
 |---|---|---|

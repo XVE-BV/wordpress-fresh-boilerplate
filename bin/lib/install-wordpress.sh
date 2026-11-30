@@ -46,6 +46,11 @@ wp plugin is-active mcp-adapter || wp plugin activate mcp-adapter
 if [ ! -f .mcp.json ]; then
   sed "s/--user=admin/--user=$WP_ADMIN_USER/" .mcp.json.example > .mcp.json
 fi
+# Project instructions for Claude Code, with this site's domain filled in.
+# Like .env: generated from the example when missing, gitignored.
+if [ ! -f CLAUDE.md ]; then
+  sed "s/wordpress-site\.test/$DOMAIN/g" CLAUDE.md.example > CLAUDE.md
+fi
 
 source bin/lib/setup-complete.sh
 write_setup_complete setup-complete.html

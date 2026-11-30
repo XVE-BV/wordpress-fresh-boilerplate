@@ -1,0 +1,37 @@
+# WordPress site
+
+Local WordPress 7.1 in Docker (PHP 8.4, MariaDB 11.4). README.md covers setup.
+
+## Commands
+- `bin/wp <command>`: WP-CLI inside the container. Never call a host `wp` or `php`.
+- `bin/log wp`: follow `public/wp-content/debug.log` (`WP_DEBUG` and `WP_DEBUG_LOG` are on).
+- `bin/start`, `bin/stop`, `bin/status`, `bin/mysql`, `bin/db-import <dump>`.
+- Site https://wordpress-site.test/ (login in `env/wordpress.env`), mail https://mail.wordpress-site.test/, database https://db.wordpress-site.test/.
+- There is no Node or npm here: no `npm run build`, no `@wordpress/scripts`. Blocks are built without a build step (skill `wp-block`).
+
+## Where code goes
+- Own code only in `public/wp-content/themes/<theme>/`, `public/wp-content/plugins/<plugin>/`, and `public/wp-content/mu-plugins/` for small site-wide tweaks.
+- Never edit WordPress core, the `twenty*` themes or third-party plugins; change their behaviour with hooks.
+- Features (post types, forms, integrations) go in a plugin, looks in the theme.
+
+## WordPress rules
+- Every PHP file starts with `defined( 'ABSPATH' ) || exit;`.
+- Prefix every global name (functions, options, hooks, script handles, post types) with the plugin or theme slug, or use a PHP namespace.
+- Sanitize input early: `sanitize_text_field( wp_unslash( $_POST['x'] ) )`, `absint()`, `sanitize_email()`.
+- Escape output late: `esc_html()`, `esc_attr()`, `esc_url()`, `wp_kses_post()`, `esc_html__()`.
+- Forms and AJAX: a nonce (`wp_nonce_field()` + `check_admin_referer()`, `check_ajax_referer()`) and `current_user_can()`. REST routes always get a real `permission_callback`.
+- SQL only through `$wpdb->prepare()`; prefer `WP_Query` with `'no_found_rows' => true` and a bounded `posts_per_page` (never -1).
+- Load CSS and JS with `wp_enqueue_style()` / `wp_enqueue_script()` and a version, never with hard-coded tags.
+- Text in `__( 'Text', 'text-domain' )` or `esc_html__()`, never before the `init` hook.
+- WordPress Coding Standards: tabs, `array()`, Yoda conditions (`'x' === $y`), snake_case functions.
+
+## After every change
+Run skill `wp-verify`: no new lines in debug.log, the changed pages answer 200, rewrite rules flushed when post types or taxonomies changed.
+
+## Docs and tools
+- MCP `context7` has current WordPress docs; look APIs up there rather than from memory. Library IDs: `/websites/developer_wordpress_reference_functions` (functions, hooks), `/websites/developer_wordpress_reference_classes`, `/wordpress/gutenberg` (blocks, editor), `/kasparsd/wp-docs-md` (theme, plugin and block handbooks).
+- MCP `wordpress` runs this site's abilities: core site, user and environment info, plus any a plugin registers (skill `wp-ability`).
+- Skills: `wp-plugin`, `wp-block`, `wp-block-theme`, `wp-ability`, `wp-security-review`, `wp-verify`.
+
+## Template scripts
+Every `bin/<command>` exists twice: a bash script (macOS, Linux, Git Bash) and `bin/windows/<command>.ps1` for PowerShell, reached through `bin/<command>.cmd`. Change both, or put shared logic in `bin/lib/*.sh`, which runs inside the PHP container.
