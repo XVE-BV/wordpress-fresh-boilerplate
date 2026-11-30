@@ -1,5 +1,6 @@
 /.env
 /setup-complete.html
+/.mcp.json
 /bin/lib/last-error.txt
 # Database dumps (bin/wp db export, downloads from the live site)
 *.sql
@@ -16,6 +17,7 @@
 !/public/wp-content/plugins/
 !/public/wp-content/themes/
 /public/wp-content/plugins/akismet/
+/public/wp-content/plugins/mcp-adapter/
 /public/wp-content/plugins/hello.php
 /public/wp-content/plugins/index.php
 /public/wp-content/themes/index.php

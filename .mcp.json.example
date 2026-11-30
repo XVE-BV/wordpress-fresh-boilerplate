@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "wordpress": {
+      "command": "docker",
+      "args": [
+        "compose", "exec", "-i", "-T", "-u", "www-data", "phpfpm",
+        "wp", "mcp-adapter", "serve", "--server=mcp-adapter-default-server", "--user=admin"
+      ]
+    },
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
+    }
+  }
+}

@@ -85,6 +85,17 @@ public/wp-content/uploads/     media, not in git
 
 Default themes (`twenty*`), Akismet and Hello Dolly are ignored. A plugin you install from wordpress.org is tracked unless you add it to `.gitignore`.
 
+## Claude Code (MCP servers)
+
+`bin/setup` writes `.mcp.json` (gitignored) from `.mcp.json.example`. Start `claude` in this folder and approve the two servers once.
+
+| Server | Gives Claude | How |
+|---|---|---|
+| `wordpress` | This site's [abilities](https://developer.wordpress.org/news/2026/02/from-abilities-to-ai-agents-introducing-the-wordpress-mcp-adapter/): discover them, read their schema, run them. Core ships `core/get-site-info`, `core/get-user-info` and `core/get-environment-info`; plugins can add more. | The official [MCP Adapter](https://github.com/WordPress/mcp-adapter) plugin (installed by setup, gitignored), served over WP-CLI: `docker compose exec -i -T ... wp mcp-adapter serve`, as the admin user. Needs the containers running. |
+| `context7` | Current WordPress documentation and code reference, plus docs for any other library. | [Context7](https://context7.com) remote server, no account or key needed. |
+
+`public/wp-content/mu-plugins/local-mcp-abilities.php` makes the core abilities available to MCP, and only when `WP_ENVIRONMENT_TYPE` is `local`. For everything else Claude uses WP-CLI through `bin/wp`, as `CLAUDE.md` tells it.
+
 ## How the certificate works
 
 mkcert runs in a container and keeps its certificate authority in the Docker volume `xve-mkcert-ca`. Every project made from this template shares that volume, so your machine trusts one CA, once. Delete the volume and run `bin/setup` again to start over with a new CA.

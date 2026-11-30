@@ -38,6 +38,15 @@ else
   wp option update timezone_string "$WP_TIMEZONE"
 fi
 
+# MCP Adapter: lets Claude Code talk to this site (.mcp.json, "wordpress" server).
+if ! wp plugin is-installed mcp-adapter; then
+  wp plugin install https://github.com/WordPress/mcp-adapter/releases/download/v0.7.2/mcp-adapter.zip
+fi
+wp plugin activate mcp-adapter >/dev/null
+if [ ! -f .mcp.json ]; then
+  sed "s/--user=admin/--user=$WP_ADMIN_USER/" .mcp.json.example > .mcp.json
+fi
+
 source bin/lib/setup-complete.sh
 write_setup_complete setup-complete.html
 

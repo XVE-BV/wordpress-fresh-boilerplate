@@ -10,3 +10,4 @@ Local WordPress in Docker. `bin/setup` builds everything; README.md has the deta
 - Sent mail shows up at https://mail.wordpress-site.test/.
 - Containers: `bin/start`, `bin/stop`, `bin/status`, `bin/log phpfpm`; `bin/log wp` follows debug.log.
 - Every `bin/<command>` exists twice: a bash script (macOS, Linux, Git Bash) and `bin/windows/<command>.ps1` for PowerShell, reached through `bin/<command>.cmd`. Change both, or put shared logic in `bin/lib/*.sh`, which runs inside the PHP container.
+- MCP servers (`.mcp.json`): `wordpress` runs this site's abilities through the MCP Adapter; `context7` has current WordPress docs. Look up WordPress APIs there instead of relying on memory.
