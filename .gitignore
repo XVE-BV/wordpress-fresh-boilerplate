@@ -1,6 +1,8 @@
 /.env
 /setup-complete.html
 /.mcp.json
+# Annotations from the annotate tool (Claude Code plugin)
+/.annotate/
 /CLAUDE.md
 /bin/lib/last-error.txt
 # Database dumps (bin/wp db export, downloads from the live site)
