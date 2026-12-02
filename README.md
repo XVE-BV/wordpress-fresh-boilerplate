@@ -108,7 +108,7 @@ public/wp-content/mu-plugins/  local-mail.php routes mail to Mailcatcher
 public/wp-content/uploads/     media, not in git
 ```
 
-Default themes (`twenty*`), Akismet, Hello Dolly and the dev tools setup or the skills install (`mcp-adapter`, `plugin-check`, `create-block-theme`) are ignored. Any other plugin you install from wordpress.org is tracked unless you add it to `.gitignore`.
+Default themes (`twenty*`), Akismet, Hello Dolly and the dev tools setup or the skills install (`mcp-adapter`, `annotate-source-hints`, `plugin-check`, `create-block-theme`) are ignored. Any other plugin you install from wordpress.org is tracked unless you add it to `.gitignore`.
 
 ## Claude Code
 
@@ -138,6 +138,10 @@ They are written for this template (no npm), based on the official [WordPress ag
 | `context7` | Current WordPress documentation and code reference, plus docs for any other library. | [Context7](https://context7.com) remote server, no account or key needed. |
 
 `public/wp-content/mu-plugins/local-mcp-abilities.php` makes the core abilities available to MCP, and only when `WP_ENVIRONMENT_TYPE` is `local`. For everything else Claude uses WP-CLI through `bin/wp`, as `CLAUDE.md` tells it.
+
+### Visual feedback
+
+With the [annotate](https://github.com/XVE-BV/rust-binary-annotate-visual-feedback-mcp) plugin for Claude Code, `/annotate https://<your domain>` opens the site in a window where you point at things and say what should change. Setup installs [Annotate Source Hints](https://github.com/XVE-BV/wordpress-plugin-annotate-source-hints) (gitignored), so each annotation names the theme file, template part, pattern or post it comes from. It only adds those hints on this local site and only in the annotate window.
 
 ## How the certificate works
 

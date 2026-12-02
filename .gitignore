@@ -21,6 +21,7 @@
 !/public/wp-content/themes/
 /public/wp-content/plugins/akismet/
 /public/wp-content/plugins/mcp-adapter/
+/public/wp-content/plugins/annotate-source-hints/
 # Dev tools the Claude skills install
 /public/wp-content/plugins/plugin-check/
 /public/wp-content/plugins/create-block-theme/
