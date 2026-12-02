@@ -141,7 +141,7 @@ They are written for this template (no npm), based on the official [WordPress ag
 
 ### Visual feedback
 
-With the [annotate](https://github.com/XVE-BV/rust-binary-annotate-visual-feedback-mcp) plugin for Claude Code, `/annotate https://<your domain>` opens the site in a window where you point at things and say what should change. Setup installs [Annotate Source Hints](https://github.com/XVE-BV/wordpress-plugin-annotate-source-hints) (gitignored), so each annotation names the theme file, template part, pattern or post it comes from. It only adds those hints on this local site and only in the annotate window.
+With the [`frontend`](https://github.com/XVE-BV/rust-binary-annotate-visual-feedback-mcp) plugin for Claude Code (`claude plugin install frontend@xve-claude-marketplace`), `/frontend:annotate https://<your domain>` opens the site in a window where you point at things and say what should change. Setup installs [Annotate Source Hints](https://github.com/XVE-BV/wordpress-plugin-annotate-source-hints) (gitignored), so each annotation names the theme file, template part, pattern or post it comes from. It only adds those hints on this local site and only in the annotate window.
 
 ## How the certificate works
 
